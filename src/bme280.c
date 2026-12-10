@@ -286,6 +286,7 @@ int takeMeasurement(MeasurementStruct *measurement){
 	reg[1] = (osrs_t << 5) | (osrs_p << 2) | mode;
 	if(write(i2c_device, reg, 2) < 0){
 	    perror("Failed to take measurement");
+        measurement->measurementNumber++;
 	    return -1;
 	}
 	usleep(10000); // for now, wait for the measurement to happen 
@@ -294,11 +295,13 @@ int takeMeasurement(MeasurementStruct *measurement){
 	reg[0] = PRESS; //burst read starting with the pressure register
 	if(write(i2c_device, &reg, 1) < 0){
 	    perror("Failed to request data read BME280");
+        measurement->measurementNumber++;
 	    return -1;
 	}
        	char data[8];
 	if(read(i2c_device, data, 8) < 0){
 	    perror("Failed to read data from BME280");
+        measurement->measurementNumber++;
 	    return -1;
 	}
 

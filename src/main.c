@@ -52,7 +52,7 @@ void *measurementThreadFunction(void *args){
         pthread_mutex_unlock(&measurement->measurementMutex);
         pthread_cond_broadcast(&measurement->measurementCondition);
 		
-		sleep(10);
+		sleep(5);
 
         pthread_mutex_lock(&programState->stateMutex);
 	}
@@ -72,7 +72,7 @@ void *displayThreadFunction(void *params){
     while(state->run){
         pthread_mutex_unlock(&state->stateMutex);
         
-        //measurement critical area
+        //display critical area
         pthread_mutex_lock(&measurement->measurementMutex);
         //check if there is a new reading. This may drop readings in rare
         //cases.
@@ -80,15 +80,22 @@ void *displayThreadFunction(void *params){
             pthread_cond_wait(&measurement->measurementCondition,
                 &measurement->measurementMutex);
         }
-        float temperature = getTemperatureC(measurement);
-	    float humidity = getHumidity(measurement);
+
         lastReading = measurement->measurementNumber;
-        pthread_mutex_unlock(&measurement->measurementMutex);
-        //end measurement critical area
+        if(measurement->errorCode != 0){
+            pthread_mutex_unlock(&measurement->measurementMutex);
+            write_string("E01       ");
+        } else {
+
+            float temperature = getTemperatureC(measurement);
+	        float humidity = getHumidity(measurement);
+            pthread_mutex_unlock(&measurement->measurementMutex);
+            //end display critical area
         
-	    char buffer[11];
-	    snprintf(buffer, 11, "%.1f  %.1f",temperature,humidity);
-	    write_string(buffer);
+	        char buffer[11];
+	        snprintf(buffer, 11, "%.1f  %.1f",temperature,humidity);
+	        write_string(buffer);
+        }
 
         pthread_mutex_lock(&state->stateMutex);
     }
