@@ -54,3 +54,6 @@ main
 .DS_Store
 *.out
 
+
+#other things
+settingsTest
