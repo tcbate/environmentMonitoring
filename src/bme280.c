@@ -161,11 +161,13 @@ int bme280_initialize(){
 	int status = ioctl(i2c_device, I2C_SLAVE,BME280_ADDRESS);
 	if(status < 0){
 		perror("I2C address set failed");
+        close(i2c_device);
 		return -1;
 	}
 
 	if(getCalibration(i2c_device) < 0){
 		perror("Failed to get calibration");
+        close(i2c_device);
 		return -1;
 	}
 	//set mode
@@ -179,6 +181,7 @@ int bme280_initialize(){
 	reg[1] = osrs_h; //write 01 to register. P.28 shows 0x01 = oversampling x 1
 	if(write(i2c_device,reg,2) < 0){
 	    perror("Failed to configure BME280");
+        close(i2c_device);
 	    return -1;
 	}
 	//set the rest of the parameters 
@@ -187,6 +190,7 @@ int bme280_initialize(){
 	reg[1] = (osrs_t << 5) | (osrs_p << 2) | mode;
 	if(write(i2c_device, reg, 2) < 0){
 	    perror("Failed to take measurement for BME280");
+        close(i2c_device);
 	    return -1;
 	}
 	usleep(10000); // wait 10ms for the measurement to complete

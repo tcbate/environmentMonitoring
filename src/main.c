@@ -121,11 +121,18 @@ int main(){
 	max7219_initialize();
 	write_string("        ");
 
-	if(bme280_initialize() < 0){
+    int retryCounter = 0;
+	while(retryCounter < 5 && bme280_initialize() < 0){
 	    perror("Initialization Error BME280");
 	    write_string("E00     ");
-	    return -1;
+        retryCounter++;
+        sleep(2);
 	}
+    if(retryCounter >=5){
+        perror("Failed to initialize BME280 after 5 tries");
+        return -1;
+    }
+
 
     //initialize the shared elements for the threads
     ProgramState *state = malloc(sizeof(ProgramState));
